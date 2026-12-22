@@ -1,5 +1,5 @@
 param([ValidateSet('song', 'stop')][string]$Cmd = 'song')
-# Service mode of the music firmware (tools/mkplayer.py): starts or stops the tune from the PC through rumble packets.
+# Service mode of the music firmware (source/player.py): starts or stops the tune from the PC through rumble packets.
 Add-Type -TypeDefinition @'
 using System.Runtime.InteropServices; using System.Threading;
 public static class SynthCtl {

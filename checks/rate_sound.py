@@ -1,6 +1,6 @@
 """Quality of the tune by numbers, without listening: the real firmware runs in loopemu (main loop, interrupts, both motor timers), and the
 signal it gives the motors is compared with the pulses that the voices asked for.
-usage: python -I tools/quality.py <music.json> [housing: 1 small (default), 0 flat] [fetch cost, 210] [IRQ_EXTRA, 130]
+usage: python checks/rate_sound.py <song.json> [housing: 1 small (default), 0 flat] [fetch cost, 210] [IRQ_EXTRA, 130]
        230 200 is a chip slower than the real one; it shows a weak spot in the polls before the controller does
 Ear model: power in quarter Bark bands, spreading 27 dB/Bark down and 12 dB/Bark up, a sound is heard when it is less than 10 dB below the
 spread rest and above the threshold in quiet; the loudest voice counts as 60 dB. Prints for every section: loudness, how often the
@@ -9,8 +9,8 @@ Needs loopemu/bin (dotnet build loopemu -c Release -o loopemu/bin) and a backup 
 import json, os, struct, subprocess, sys, tempfile
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
-HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); R = os.path.dirname(HERE) + '/'; sys.path.insert(0, HERE); sys.path.insert(0, R + 'tc32')
-import mkplayer as P
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace('\\', '/') + '/'; sys.path[:0] = [R + 'tc32', R + 'source']
+import player as P
 from asm import assemble
 FS, OV, N, HOP, CPU, SEC = 40000, 8, 4096, 1024, 48e6, 3072
 kind = int(sys.argv[2]) if len(sys.argv) > 2 else 1; FETCH, IRQ = (sys.argv[3:5] + ['210', '130'][len(sys.argv[3:5]):])
@@ -60,5 +60,5 @@ def rate(mu, secs=range(16), sec=8, show=True):
         print('%2d: loudness %5.2f, tune %5.2f; distortion heard %2.0f %% (%+3.0f dB); drive left %4.1f, right %4.1f, at most %4.1f %%, rotor speed %4.1f %%; %4d periods/s, late %d, polls missed %d; %s' % (x['k'], x['loud'], x['tune'], x['dist'], x['nmr'], x['left'], x['right'], x['top'], x['spin'], x['rate'], x['late'], x['miss'], ', '.join('%s %+.0f' % q for q in x['parts'].items())))
     print('all: loudness %.2f, tune %.2f, distortion heard %.0f %%, drive of the right motor %.1f %%, its rotor at %.1f %% of full speed, polls missed %d' % (*(np.mean([x[q] for x in out]) for q in ('loud', 'tune', 'dist', 'right', 'spin')), sum(x['miss'] for x in out))); return out
 if __name__ == '__main__':
-    if not DUMP: sys.exit('Save the flash of your controller as backup/flash.bin first, see README.md.')
+    if not DUMP: sys.exit('Save the flash of your controller as backup/flash.bin first, see docs/install.md.')
     rate(json.load(open(sys.argv[1])))

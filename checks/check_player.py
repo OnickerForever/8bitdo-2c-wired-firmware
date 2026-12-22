@@ -1,9 +1,9 @@
 """Runs the player firmware in the TC32 emulator and compares it with an independent integer model of what it must do.
-usage: checkplayer.py <image.dat> <music.json> unit | song <from_s> <to_s>"""
+usage: python checks/check_player.py <image.dat> <song.json> unit | song <from_s> <to_s>"""
 import sys, os, json, struct, random
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tc32')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', d) for d in ('tc32', 'source')]
 from emu import Machine
-import mkplayer as P
+import player as P
 M32 = 0xffffffff; s32 = lambda x: (x & M32) - (1 << 32) if x & 0x80000000 else x & M32
 b = open(sys.argv[1], 'rb').read(); img = b[P.HDR:]; FILL = P.call_target(img, 0x4504); mu = json.load(open(sys.argv[2])); T = P.tables(mu); TICK = int(round(mu['tick_ms'] * 16000)); INS = mu['instruments']
 class Rig:

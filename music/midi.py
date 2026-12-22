@@ -1,5 +1,5 @@
 """Minimal Standard MIDI File reader and track overview.
-usage: midi_tracks.py <file.mid>
+usage: python music/midi.py <file.mid>
 As a module: load(path) -> dict(ppq, tempos, tracks); every track has name, programs, notes [(t_ms, dur_ms, pitch, vel, ch)]"""
 import sys, struct
 

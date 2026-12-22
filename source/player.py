@@ -1,5 +1,5 @@
-"""Builds the firmware that plays a tune on the two rumble motors: edge-exact synthesizer + song on top of the base image (tools/mkbase.py).
-usage: mkplayer.py <music.json> <out.dat> [--list]
+"""Builds the firmware that plays a tune on the two rumble motors: edge-exact synthesizer + song on top of the base image (source/base.py).
+usage: python source/player.py <song.json> <out.dat> [--list]
   "-" (Back) + "+" (Start) held for one second starts and stops the tune; the usual game rumble works whenever it does not play.
   Service mode for the PC: the rumble pairs (A5,5A) then (5A,A5) open it for one command, the next rumble packet (L,R) = (FFh, 0) stop or
   (FFh, 2) play. Any packet closes it again, so the rumble of a game always reaches the motors and can never start the tune.

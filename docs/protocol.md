@@ -1,6 +1,13 @@
-# Protocols and memory map
+# Protocol
 
 Found by observing the controller and the 8BitDo update software. 8BitDo Ultimate 2C Wired, firmware v1.06.
+
+- [USB identities](#usb-identities)
+- [Firmware file](#firmware-file)
+- [Update protocol of the running firmware](#update-protocol-of-the-running-firmware)
+- [Bootloader](#bootloader)
+- [Flash](#flash)
+- [Registers used by the synthesizer](#registers-used-by-the-synthesizer)
 
 ## USB identities
 
@@ -16,7 +23,9 @@ In D-input mode the stock interrupt endpoint 0x84 has `bInterval` 4 (250 reports
 
 28 byte header, then the image: `version u32, address u32 (0x6000), length u32, 0x301B, 0xBBD2A461, 0, 0`. The image has its size at 0x18. Its last four bytes are a CRC32 over the rest, without the usual final inversion.
 
-## Update protocol of the running firmware (HID output report 0x81, replies in input report 0x02)
+## Update protocol of the running firmware
+
+HID output report 0x81, replies in input report 0x02.
 
 Packet: `05 | cmd u16 | 0000 | a u32 | b u32 | c u32 | data`. The low 16 bits of `a` are the data length, the high 16 bits the CRC16/MODBUS of the data.
 
@@ -34,7 +43,9 @@ Reply: `02 05 | status u16 (0 = ok) | cmd u16 | a | b | c | data`. The data star
 
 Offsets count from the start of the image. The update goes to a second area of the flash first (0x3F000 to 0x53000, 80 KB), so an image that is longer than that must not be sent this way. The modified firmware sends reports without a pause, and the replies to these commands get lost. It can only be replaced through the bootloader.
 
-## Bootloader (report ID 0, 64 byte packets)
+## Bootloader
+
+Report ID 0, packets of 64 bytes.
 
 Packet: `05 | cmd u16 | 0000 | a u32 | b u32 | c u32 | data`. The reply starts with `00 05 status u16 cmd u16`, its data begins at payload byte 18.
 
@@ -59,7 +70,9 @@ Packet: `05 | cmd u16 | 0000 | a u32 | b u32 | c u32 | data`. The reply starts w
 
 Code below 0x2500 of the image is copied to RAM at boot and runs at its own address. Everything else runs from flash at image + 0x6000 through a cache of 2 KB.
 
-## Registers used by the synthesizer (Telink B80)
+## Registers used by the synthesizer
+
+Telink B80.
 
 | address | meaning |
 |---|---|

@@ -1,15 +1,15 @@
-"""Arranges the full MIDI for the edge synthesizer (tools/mkplayer.py).
-usage: mkmusic.py <file.mid> <out.json>
+"""Arranges the full MIDI for the two motors (source/player.py plays the result).
+usage: python music/arrange.py <file.mid> <song.json>
 The left motor sings one line and nothing else, with all the drive it takes: 0 % of audible distortion in the masking model, any second
 voice on it brings 60-80 %. Everything else is on the right motor: lead synth, bass, guitar, arpeggio, congas, noise drums, bass drum. All
 parts stand where the source has them: vocals and lead at their pitch, bass an octave up (47-415 Hz are below what the motors radiate).
 Left: riff in section 1, lead synth an octave down in sections 2 and 8, otherwise the vocals, guitar in section 15.
-The vocals of the source are cut into strokes of one sixteenth. The second source, song/src_melody, has the same line in sung notes of two
+The vocals of the source are cut into strokes of one sixteenth. A second MIDI file of the song has the same line in sung notes of two
 and four sixteenths, so two equal strokes that start on an eighth are joined to one note here.
 Slots: 0 left; 1 bass drum; 2 lead, 3 bass, 4 guitar, 5 arpeggio, 6 congas, 7 noise."""
 import sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from midi_tracks import load
+from midi import load
 TICK_MS = 60000 / 138 / 96; SIX = 24; SEC = 128 * SIX              # MIDI tick, sixteenth and section of 8 bars in ticks
 CLK = 4.8e6; LEFT = .266                                           # mean drive of the left motor at the loudest point; its rotor starts to turn at .29
 fr = lambda n: 440 * 2 ** ((n - 69) / 12)

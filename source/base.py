@@ -1,7 +1,7 @@
 """Builds the base image from the stock firmware v1.06: a report every millisecond, handed over shortly before the host asks for it.
-usage: python tools/mkbase.py <stock .dat> <out.dat>
+usage: python source/base.py <stock .dat> <out.dat>
 
-The stock firmware is not part of this repository, see README.md for where to get it.
+The stock firmware is not part of this repository, see docs/install.md for where to get it.
 
 What is changed
   PATCHES   small changes of stock code, each with the bytes it expects and the reason.
@@ -25,7 +25,7 @@ PATCHES = [
     (0x024B4, '00' * 24, '00650790119b06907b9f006d00650790779b0690759f006d', 'two trampolines: rumble task + send, ADC channel select + send'),
     (0x044E4, '0590fa9a', 'fd97e69f', 'main loop: the rumble task through the first trampoline'),
     (0x051EC, '0490e29c', 'fd976899', 'ADC loop: the channel select through the second one'),
-    (0x08B24, 'c3480149', '00a300a1', 'rumble packets store 0; mkplayer.py replaces this place and gives the rumble back'),
+    (0x08B24, 'c3480149', '00a300a1', 'rumble packets store 0; player.py replaces this place and gives the rumble back'),
     (0x0941C, '01', '00', 'the counter "100 more reports after a change" no longer runs down: reports never stop'),
     (0x11A25, '04', '01', 'D-input endpoint 0x84: bInterval 4 ms to 1 ms'),
     (0x11C5C, '04', '01', 'the same in the second configuration'),
